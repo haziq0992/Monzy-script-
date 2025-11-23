@@ -1,0 +1,147 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- Remove old GUI
+if CoreGui:FindFirstChild("MonzyHubGUI") then
+    CoreGui.MonzyHubGUI:Destroy()
+end
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MonzyHubGUI"
+ScreenGui.Parent = CoreGui
+ScreenGui.IgnoreGuiInset = true
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 220, 0, 240)
+MainFrame.Position = UDim2.new(0.5, -110, 0.5, -120)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+
+local Corner = Instance.new("UICorner", MainFrame)
+Corner.CornerRadius = UDim.new(0, 14)
+
+-- Soft Glow
+local Glow = Instance.new("ImageLabel")
+Glow.Parent = MainFrame
+Glow.Size = UDim2.new(1, 0, 1, 0)
+Glow.Position = UDim2.new(0, 0, 0, 0)
+Glow.Image = "rbxassetid://4996891970"
+Glow.ImageTransparency = 0.4
+Glow.ImageColor3 = Color3.fromRGB(255,255,255)
+Glow.BackgroundTransparency = 1
+
+-- White Animated Stroke
+local Stroke = Instance.new("UIStroke")
+Stroke.Parent = MainFrame
+Stroke.Thickness = 2
+Stroke.Color = Color3.fromRGB(255, 255, 255)
+
+task.spawn(function()
+    while true do
+        TweenService:Create(Stroke, TweenInfo.new(1.4), {Thickness = 4, Transparency = 0.2}):Play()
+        task.wait(1.4)
+        TweenService:Create(Stroke, TweenInfo.new(1.4), {Thickness = 2, Transparency = 0.5}):Play()
+        task.wait(1.4)
+    end
+end)
+
+-- Layout
+local Layout = Instance.new("UIListLayout", MainFrame)
+Layout.Padding = UDim.new(0, 10)
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+Layout.VerticalAlignment = Enum.VerticalAlignment.Top
+
+local Padding = Instance.new("UIPadding", MainFrame)
+Padding.PaddingTop = UDim.new(0, 12)
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.Size = UDim2.new(0, 200, 0, 30)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.Text = "MONZY HUB"
+Title.TextSize = 22
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Button Template
+local function createButton(text, callback)
+    local Btn = Instance.new("TextButton")
+    Btn.Parent = MainFrame
+    Btn.Size = UDim2.new(0, 200, 0, 38)
+    Btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Btn.Font = Enum.Font.GothamSemibold
+    Btn.Text = text
+    Btn.TextSize = 15
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    local C = Instance.new("UICorner", Btn)
+    C.CornerRadius = UDim.new(0, 10)
+
+    local Stroke = Instance.new("UIStroke", Btn)
+    Stroke.Thickness = 1
+    Stroke.Color = Color3.fromRGB(255, 255, 255)
+    Stroke.Transparency = 0.4
+
+    Btn.MouseButton1Click:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(80, 80, 80)}):Play()
+        task.wait(0.1)
+        TweenService:Create(Btn, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(30, 30, 30)}):Play()
+
+        pcall(callback)
+    end)
+end
+
+-- FUNCTIONS
+local function tp(cframe)
+    if LocalPlayer.Character then
+        LocalPlayer.Character:PivotTo(cframe)
+    end
+end
+
+-- BUTTONS
+createButton("Teleport to Game", function()
+    tp(CFrame.new(-18.6749, 13.4979, 82.3869))
+end)
+
+createButton("Teleport to NPC", function()
+    tp(CFrame.new(-5.0833, 13.4980, -103.3084))
+end)
+
+createButton("Teleport to Finish Line", function()
+    tp(CFrame.new(-5470.9692, -128.2763, -4994.1645))
+end)
+
+-- DRAGGING SYSTEM
+local dragging, dragStart, startPos
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+
+MainFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+                                       startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+print("MONZY HUB Loaded Successfully")
